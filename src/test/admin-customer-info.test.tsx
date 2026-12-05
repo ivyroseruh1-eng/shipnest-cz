@@ -105,5 +105,10 @@ describe("Admin Panel Full Customer Info & India Arrival Email", () => {
     fireEvent.click(indiaPill);
 
     expect(container.textContent).toContain(`Arrived in India: ShipNest #${demoOrder.orderId}`);
+
+    const blueDartPill = screen.getByRole("button", { name: /Blue Dart Handover/i });
+    fireEvent.click(blueDartPill);
+
+    expect(container.textContent).toContain(`Blue Dart tracking: ShipNest #${demoOrder.orderId}`);
   });
 });

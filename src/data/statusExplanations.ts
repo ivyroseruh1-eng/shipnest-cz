@@ -19,6 +19,7 @@ export const statusExplanations: Record<string, string> = {
   "Customs": "Your shipment has arrived at the destination customs facility for standard regulatory clearance. Once completed, your package will transfer directly to the local carrier.",
   "Arrived in India": "Your product has reached India and is completing inbound arrival checks. It will shortly be handed over to our local delivery partner for onward delivery to your address.",
   "Reached India": "Your product has reached India and is completing inbound arrival checks. It will shortly be handed over to our local delivery partner for onward delivery to your address.",
+  "Blue Dart Handover": "Blue Dart has received your parcel and will deliver it to you as a local parcel. If you have not received your order yet or wish to track it directly with Blue Dart, visit your My Orders section on ShipNest to get your Blue Dart tracking ID.",
   "Arrived at New Delhi": "Your package has arrived in New Delhi and is undergoing standard inbound processing.",
   "Received at Local Warehouse": "Your package has cleared customs and arrived at the local delivery facility.",
   "Regional Hub": "Your package has arrived at the regional distribution facility serving your region. It is being sorted for transport to the local delivery station in your area.",

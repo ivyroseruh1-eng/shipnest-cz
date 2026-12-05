@@ -23,6 +23,7 @@ export const ALL_TRACKING_STEPS = [
   "In Transit",
   "Customs",
   "Arrived in India",
+  "Blue Dart Handover",
   "Regional Hub",
   "Local Hub",
   "Out for Delivery",
@@ -297,6 +298,15 @@ export const APPLE_STATUS_DETAILS: Record<string, AppleStepDetails> = {
       "Your product has reached India and is completing inbound arrival checks. It will shortly be handed over to our local delivery partner for onward delivery to your address.",
     stepperIndex: 2,
   },
+  "Blue Dart Handover": {
+    eyebrow: "Local Delivery Partner",
+    title: "Your parcel is with Blue Dart.",
+    subjectPrefix: "Blue Dart tracking",
+    preheader: "Blue Dart has received your parcel for local delivery. Get your Blue Dart ID in My Orders.",
+    explanation:
+      "Blue Dart has received your parcel and will deliver it to you as a local parcel. If you have not received your order yet or wish to track it directly with Blue Dart, visit your My Orders section on ShipNest to get your Blue Dart tracking ID.",
+    stepperIndex: 2,
+  },
   "Regional Hub": {
     eyebrow: "Regional Facility",
     title: "Arrived at regional facility.",
@@ -400,6 +410,7 @@ export const generateOrderEmail = (
 
   // Canonical tracking link using real order.trackingId
   const trackUrl = `${origin}/track/${encodeURIComponent(order.trackingId)}`;
+  const myOrdersUrl = `${origin}/account`;
   const logoUrl = normalizeEmailImageUrl("/assets/brand/shipnest-logo.png", origin);
   const logoWhiteUrl = normalizeEmailImageUrl("/assets/brand/shipnest-logo-white.png", origin);
 
@@ -408,6 +419,7 @@ export const generateOrderEmail = (
   const hasPaymentMethod = Boolean(order.paymentMethod && order.paymentMethod.trim());
   const isIndiaHandoverStep =
     currentStep === "Arrived in India" || currentStep === "Reached India";
+  const isBlueDartHandoverStep = currentStep === "Blue Dart Handover";
   const shipmentMeta = getShipmentMeta(order.trackingId, order.total);
 
   // Items list HTML - Refined Apple item rows with high-res thumbnails & tabular alignment
@@ -552,6 +564,30 @@ export const generateOrderEmail = (
     `
     : "";
 
+  // Blue Dart local parcel tracking guidance card (rendered for Blue Dart Handover step)
+  const blueDartHandoverHtml = isBlueDartHandoverStep
+    ? `
+      <tr>
+        <td style="padding-bottom: 22px;">
+          <div class="apple-box" style="background-color: #F5F5F7; border: 1px solid #E5E5E7; border-radius: 16px; padding: 18px 20px;">
+            <div class="apple-text-secondary" style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #86868B; margin-bottom: 6px;">
+              Blue Dart Local Parcel Tracking
+            </div>
+            <div class="apple-text-primary" style="font-size: 14px; font-weight: 600; color: #1D1D1F; margin-bottom: 6px;">
+              Parcel received by Blue Dart for local delivery
+            </div>
+            <div class="apple-text-secondary" style="font-size: 12px; color: #515154; line-height: 1.5; margin-bottom: 14px;">
+              If you haven't received your order yet or wish to track directly with our local delivery partner Blue Dart, open your My Orders section to copy your Blue Dart tracking ID.
+            </div>
+            <a href="${myOrdersUrl}" target="_blank" class="apple-btn" style="display: inline-block; background-color: #1D1D1F; color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; font-weight: 600; text-decoration: none; padding: 10px 18px; border-radius: 8px;">
+              Go to My Orders &rarr;
+            </a>
+          </div>
+        </td>
+      </tr>
+    `
+    : "";
+
   // Minimalist Mobile-First HTML Email (Gmail App, Apple Mail, Outlook Tested)
   const html = `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
@@ -681,6 +717,8 @@ export const generateOrderEmail = (
 
           ${deliveryPinHtml}
 
+          ${blueDartHandoverHtml}
+
           <!-- Items Ordered Section -->
           <tr>
             <td style="padding-top: 4px; padding-bottom: 4px;">
@@ -764,7 +802,7 @@ export const generateOrderEmail = (
                             </div>
                             <div class="apple-text-secondary" style="font-size: 12px; color: #86868B; line-height: 1.45;">
                               Carrier: ShipNest Express Worldwide<br />
-                              ${isIndiaHandoverStep ? `Local Delivery Partner: ${shipmentMeta.indiaCourier}<br />` : ""}<span style="font-family: -apple-system, BlinkMacSystemFont, 'SF Mono', monospace; font-size: 11px;">Tracking: ${order.trackingId}</span>
+                              ${isBlueDartHandoverStep ? `Local Delivery Partner: Blue Dart (Local Parcel)<br />` : isIndiaHandoverStep ? `Local Delivery Partner: ${shipmentMeta.indiaCourier}<br />` : ""}<span style="font-family: -apple-system, BlinkMacSystemFont, 'SF Mono', monospace; font-size: 11px;">Tracking: ${order.trackingId}</span>
                             </div>
                           </td>
                         </tr>
@@ -835,7 +873,7 @@ Estimated Arrival: ${order.estimatedDelivery}
 ORDER DETAILS:
 Order Number: #${order.orderId}
 Order Date: ${placedDate}
-Tracking Number: ${order.trackingId}${isIndiaHandoverStep ? `\nLocal Delivery Partner: ${shipmentMeta.indiaCourier}` : ""}${pinTextLine}
+Tracking Number: ${order.trackingId}${isBlueDartHandoverStep ? `\nLocal Delivery Partner: Blue Dart (Local Parcel)\nMy Orders (Blue Dart Tracking ID): ${myOrdersUrl}` : isIndiaHandoverStep ? `\nLocal Delivery Partner: ${shipmentMeta.indiaCourier}` : ""}${pinTextLine}
 
 ITEMS IN YOUR ORDER:
 ${order.items.map((i) => `* ${i.name}${i.brand ? ` (${i.brand})` : ""} x${i.qty} - $${(i.price * i.qty).toLocaleString()}`).join("\n")}
