@@ -251,6 +251,35 @@ describe("Order Email Generator (Apple Style & Mobile-First)", () => {
       expect(email.plainText).toContain("Local Delivery Partner:");
       expect(email.plainText).toContain("+91 98765 43210");
     });
+
+    it("includes 'Blue Dart Handover' template directing customers to My Orders for their Blue Dart tracking ID", () => {
+      expect(ALL_TRACKING_STEPS).toContain("Blue Dart Handover");
+      const indiaOrder: Order = {
+        ...mockOrder,
+        customer: {
+          name: "Aarav Sharma",
+          email: "aarav@example.in",
+          phone: "+91 98765 43210",
+          address: "42 MG Road",
+          city: "Dimapur",
+          state: "Nagaland",
+          country: "India",
+          zip: "797112",
+        },
+      };
+      const email = generateOrderEmail(indiaOrder, "Blue Dart Handover");
+      expect(email.subject).toBe("Blue Dart tracking: ShipNest #SN94820194");
+      expect(email.html).toContain("Your parcel is with Blue Dart.");
+      expect(email.html).toContain("Blue Dart");
+      expect(email.html).toContain("local parcel");
+      expect(email.html).toContain("My Orders");
+      expect(email.html).toContain("https://shipnest-cz.lovable.app/account");
+      expect(email.plainText).toContain("Your parcel is with Blue Dart.");
+      expect(email.plainText).toContain("Blue Dart");
+      expect(email.plainText).toContain("local parcel");
+      expect(email.plainText).toContain("My Orders");
+      expect(email.plainText).toContain("https://shipnest-cz.lovable.app/account");
+    });
   });
 
   describe("Apple-Quality Transactional Email Communication Standards", () => {
